@@ -1,0 +1,71 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RKG Al-Azhar Cairo Sukoharjo</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f7f6;--card:#fff;--ink:#12302b;--aksen:#0b6b57;--garis:#cbd9d5}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1c19;--card:#172824;--ink:#e6f0ed;--aksen:#4cc2a6;--garis:#2e4540}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--aksen)}
+section{background:var(--card);border:1px solid var(--garis);border-radius:10px;padding:14px;margin-top:14px}
+h1{font-size:1.3rem}h2{font-size:1.05rem;margin:0 0 8px}
+button,input,textarea{font:inherit;padding:9px 12px;border-radius:8px;border:1px solid var(--garis);background:var(--card);color:var(--ink)}
+button{background:var(--aksen);color:var(--card);border:0;cursor:pointer}
+textarea,input{width:100%;box-sizing:border-box;margin-bottom:8px}
+li{margin-bottom:6px}
+</style></head><body><main>
+<header><h1>RKG V2.0</h1><button id="keluar" hidden>Keluar</button></header>
+<p id="pesan" role="status"></p>
+<button id="masuk">Masuk dengan Google</button>
+<div id="app" hidden>
+<section><h2 id="halo"></h2><p id="hadir"></p><button id="absen"></button></section>
+<section><h2>Log harian</h2><textarea id="uraian" placeholder="Kegiatan hari ini (minimal 10 huruf)"></textarea>
+<input id="jam" type="number" min="0.25" max="8" step="0.25" placeholder="Lama (jam), maksimal 8"><button id="simpan">Simpan log</button><ul id="logs"></ul></section>
+<section id="dash" hidden><h2>Dashboard hari ini</h2><ul id="rekap"></ul></section>
+<section><h2>Data siswa</h2><input id="cari" placeholder="Cari nama siswa"><ul id="siswa"></ul></section>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// ISI dari Supabase > Project Settings > API (pakai publishable/anon key, BUKAN service_role)
+const URL_PROYEK='https://GANTI.supabase.co', KUNCI='GANTI';
+const db=supabase.createClient(URL_PROYEK,KUNCI), $=id=>document.getElementById(id);
+const hariIni=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
+const jamWIB=t=>t?new Date(t).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'}):'-';
+let saya, daftarSiswa=[];
+const cek=r=>{if(r.error){$('pesan').textContent='Gagal: '+r.error.message;throw r.error}return r.data};
+function butir(ul,teks,tombol,aksi){const li=document.createElement('li');li.textContent=teks+' ';
+ if(tombol){const b=document.createElement('button');b.textContent=tombol;b.onclick=aksi;li.append(b)}$(ul).append(li)}
+function tampilSiswa(){const q=$('cari').value.toLowerCase();$('siswa').textContent='';
+ daftarSiswa.filter(s=>s.nama.toLowerCase().includes(q)).forEach(s=>butir('siswa',`${s.nama} (kelas ${s.kelas})`))}
+async function muat(){
+ const t=hariIni(), kepsek=saya.peran==='kepsek';
+ const p=cek(await db.from('presensi').select().eq('tanggal',t));
+ const me=p.find(x=>x.email===saya.email);
+ $('hadir').textContent=me?`Masuk ${jamWIB(me.jam_masuk)}, pulang ${jamWIB(me.jam_pulang)}`:'Belum presensi hari ini';
+ $('absen').textContent=me?'Presensi pulang':'Presensi masuk';$('absen').hidden=!!me?.jam_pulang;
+ const logs=cek(await db.from('log_harian').select().order('id',{ascending:false}).limit(100));
+ $('logs').textContent='';
+ logs.filter(l=>l.email===saya.email).slice(0,10).forEach(l=>butir('logs',`${l.tanggal}: ${l.uraian} (${l.jam} jam)${l.disetujui?', disetujui':''}`));
+ if(!kepsek)return;
+ $('dash').hidden=false;$('rekap').textContent='';
+ cek(await db.from('guru').select().eq('aktif',true).eq('peran','guru').order('nama')).forEach(g=>{
+  const h=p.find(x=>x.email===g.email), n=logs.filter(l=>l.email===g.email&&l.tanggal===t).length;
+  butir('rekap',`${g.nama}: ${h?'hadir '+jamWIB(h.jam_masuk):'belum presensi'}, ${n} log`)});
+ logs.filter(l=>!l.disetujui).forEach(l=>butir('rekap',`Menunggu: ${l.email}, ${l.tanggal}, ${l.uraian} (${l.jam} jam)`,'Setujui',
+  async()=>{cek(await db.from('log_harian').update({disetujui:true}).eq('id',l.id));muat()}));
+}
+$('masuk').onclick=()=>db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+$('keluar').onclick=async()=>{await db.auth.signOut();location.reload()};
+$('absen').onclick=async()=>{cek(await db.rpc('absen'));muat()};
+$('simpan').onclick=async()=>{$('pesan').textContent='';
+ cek(await db.from('log_harian').insert({uraian:$('uraian').value,jam:Number($('jam').value)}));
+ $('uraian').value=$('jam').value='';$('pesan').textContent='Log tersimpan';muat()};
+$('cari').oninput=tampilSiswa;
+(async()=>{
+ const {data:{session}}=await db.auth.getSession();if(!session)return;
+ $('masuk').hidden=true;$('keluar').hidden=false;
+ const email=session.user.email.toLowerCase();
+ saya=cek(await db.from('guru').select().eq('email',email).eq('aktif',true).maybeSingle());
+ if(!saya){$('pesan').textContent=`${email} belum terdaftar. Hubungi Kepala Sekolah.`;return}
+ $('app').hidden=false;$('halo').textContent=saya.nama;
+ daftarSiswa=cek(await db.from('siswa').select().order('kelas').order('nama'));tampilSiswa();await muat();
+})();
+</script></body></html>
