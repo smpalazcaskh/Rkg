@@ -86,7 +86,7 @@ nav button.on{background:var(--accent-subtle);color:var(--foreground);font-weigh
 nav svg{display:block;margin:0 auto 3px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #toast{position:fixed;left:16px;right:16px;bottom:92px;z-index:9;max-width:448px;margin:auto;padding:14px 16px;border-radius:14px;background:var(--foreground);color:var(--background);box-shadow:var(--shadow-floating);text-align:center}
 #toast.bad{background:var(--danger);color:var(--surface)}
-@media(min-width:768px){body{padding-left:104px}main{max-width:1000px;padding:24px 32px 48px}.grid{grid-template-columns:repeat(4,1fr)}.kartu2{grid-template-columns:1fr 1fr}
+@media(min-width:768px){body{padding-left:104px;transition:padding-left .2s}body.nav-min{padding-left:64px}body.nav-min nav{width:64px}body.nav-min nav button:not(#navToggle){font-size:0;padding:10px 0}body.nav-min nav svg{margin:0 auto}#navToggle{display:block;margin-bottom:8px;font-size:13px;min-height:36px;color:var(--text-secondary)}}#navToggle{display:none}main{max-width:1000px;padding:24px 32px 48px}.grid{grid-template-columns:repeat(4,1fr)}.kartu2{grid-template-columns:1fr 1fr}
 .dua{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}#formMasuk,#kartuPasang{max-width:420px;margin-inline:auto}
 nav{top:0;right:auto;width:104px;flex-direction:column;justify-content:center;gap:4px;padding:8px;border-top:0;border-right:1px solid var(--border)}nav button{flex:0 0 auto}#toast{bottom:24px}}
 .sub button{width:auto}
@@ -109,10 +109,15 @@ label:has(+#alasan[hidden]){display:none}
 <div data-v="Log" hidden><div class="dua"><div class="card"><h2>Log harian</h2><label for="uraian">Kegiatan hari ini</label><textarea id="uraian" placeholder="Contoh: Menyusun modul ajar IPA kelas VIII"></textarea>
 <label for="jam">Lama kegiatan (jam)</label><input id="jam" type="number" min="0.25" max="12" step="0.25" placeholder="Atau ketik sendiri" inputmode="decimal"><label for="alasan">Alasan lembur</label><input id="alasan" placeholder="Wajib bila lebih dari 8 jam" hidden><button id="simpan">Simpan log</button></div><div class="card"><ul id="logs"></ul></div></div></div>
 <div data-v="Jurnal" hidden><div class="dua"><div class="card"><h2>Jurnal kelas</h2><label for="jTgl">Tanggal</label><input id="jTgl" type="date" aria-label="Tanggal"><label for="jKelas">Kelas</label><select id="jKelas" aria-label="Kelas"></select><label for="jJp">Jam pelajaran</label><input id="jJp" placeholder="Contoh: 1-2"><label for="jMapel">Mata pelajaran</label><input id="jMapel" placeholder="Contoh: IPA" list="daftarMapel"><datalist id="daftarMapel"></datalist><label for="jMateri">Materi atau tujuan pembelajaran</label><textarea id="jMateri" placeholder="Apa yang dipelajari di kelas?"></textarea><label for="jCatatan">Catatan siswa (opsional)</label><textarea id="jCatatan" placeholder="Tidak hadir, kejadian, tindak lanjut"></textarea><label for="jStatus">Serah terima</label><select id="jStatus" aria-label="Serah terima"><option value="selesai">Selesai</option><option value="lanjut_jp">Lanjut jam berikutnya</option><option value="eskalasi">Butuh tindak lanjut</option></select><button id="jSimpan">Simpan jurnal</button><p id="antre"></p></div><div><div class="card"><h2>Serah terima terbuka</h2><ul id="serah"></ul></div><div class="card"><h2>Jurnal saya</h2><ul id="jurnalku"></ul></div></div></div></div>
-<div data-v="Mutu" hidden><div class="sub"><button data-t="pdca">PDCA</button><button data-t="kpi">KPI</button><button data-t="rapat">Rapat</button><button data-t="dok">Dokumen</button></div>
+<div data-v="Mutu" hidden><div class="sub"><button data-t="pdca">PDCA</button><button data-t="proposal">Proposal</button><button data-t="kpi">KPI</button><button data-t="rapat">Rapat</button><button data-t="dok">Dokumen</button></div>
 <div data-s="dok" hidden><div class="card"><h2>Mekanisme dan SOP</h2><select id="dGrup" aria-label="Kelompok"><option>Fase A</option><option>Fase B</option><option>Fase C</option><option>Fase D</option><option>Fase E</option><option>SOP &amp; Dokumen</option></select><input id="dCari" placeholder="Cari di semua kelompok" aria-label="Cari"><ul id="dok"></ul></div></div>
 <div data-s="pdca"><details class="card" id="pBaru" hidden><summary>+ Tambah kegiatan</summary><label for="nKegiatan">Kegiatan</label><input id="nKegiatan" placeholder="Kegiatan"><label for="nTarget">Target</label><input id="nTarget" placeholder="Target"><label for="nTenggat">Tenggat</label><input id="nTenggat" type="date" aria-label="Tenggat"><label for="nPic">Penanggung jawab</label><select id="nPic" aria-label="Penanggung jawab"></select><button id="nSimpan">Tambah</button></details>
 <div class="card"><h2>Log PDCA</h2><p id="pRingkas"></p><div class="batang"><i id="pBatang"></i></div><select id="pSaring" aria-label="Saring kegiatan"><option value="semua">Semua kegiatan</option><option value="telat">Lewat tenggat</option><option value="aktif">Belum tuntas</option><option value="selesai">Tuntas</option></select></div><div id="pdca" class="kartu2"></div></div>
+<div data-s="proposal" hidden>
+<div class="card"><h2>Template Proposal Kegiatan (Standar PDCA)</h2><p>Unduh template proposal standar, salin Master Spreadsheet PDCA sebagai rumah kontrol kegiatan, lalu tautkan di bawah ini.</p><div class="aksi"><button id="prUnduhDoc" type="button">Unduh Template (.doc)</button><button id="prUnduhMd" type="button" class="sekunder">Unduh Template (.md)</button></div></div>
+<div class="card"><h2>Ajukan / Tautkan Proposal Kegiatan</h2><label for="prNama">Nama kegiatan</label><input id="prNama" placeholder="Contoh: Alazca Language Festival 2026"><label for="prTgl">Tanggal pelaksanaan</label><input id="prTgl" type="date"><label for="prSheet">Tautan Spreadsheet Kontrol PDCA (https://)</label><input id="prSheet" type="url" placeholder="https://docs.google.com/spreadsheets/..."><label for="prDrive">Tautan Proposal / Folder Bukti Drive (https://)</label><input id="prDrive" type="url" placeholder="https://drive.google.com/..."><label for="prKpi">Target / Indikator Keberhasilan (opsional)</label><textarea id="prKpi" placeholder="Contoh: Kehadiran peserta minimal 95%, LPJ maksimal H+7"></textarea><button id="prSimpan" type="button">Simpan Proposal ke PDCA</button></div>
+<div class="card"><h2>Daftar Proposal &amp; Kontrol Spreadsheet</h2><ul id="prDaftar"></ul></div>
+</div>
 <div data-s="kpi" hidden><div class="card"><h2>Kirim bukti KPI</h2><label for="kPilar">Pilar</label><select id="kPilar" aria-label="Pilar"><option>SPMI</option><option>PDCA</option><option>PjBL</option><option>STREAM</option><option>RKG</option></select><label for="kJudul">Judul bukti</label><input id="kJudul" placeholder="Judul bukti"><label for="kUrl">Tautan Google Drive</label><input id="kUrl" type="url" placeholder="Tautan Google Drive (https://...)"><button id="kSimpan">Ajukan bukti</button></div><div class="card"><h2>Daftar bukti</h2><ul id="bukti"></ul></div></div>
 <div data-s="rapat" hidden><div class="card" id="formRapat" hidden><h2>Tambah tindak lanjut</h2><label for="rJenis">Jenis rapat</label><select id="rJenis" aria-label="Jenis rapat"><option value="jumat">Rapat Jumat</option><option value="sabtu4">Rapat Sabtu ke-4</option></select><label for="rJudul">Keputusan atau tugas</label><input id="rJudul" placeholder="Keputusan / tugas"><label for="rPic">Penanggung jawab</label><select id="rPic" aria-label="Penanggung jawab"></select><label for="rTenggat">Tenggat</label><input id="rTenggat" type="date" aria-label="Tenggat"><button id="rSimpan">Simpan</button></div><div class="card"><h2>Tindak lanjut</h2><ul id="rapat"></ul></div></div>
 </div>
@@ -501,13 +506,108 @@ $('pfUnduh').onclick=()=>{const d=saringPorto();if(!d.length)return toast('Tidak
  const email=session.user.email.toLowerCase();
  saya=cek(await db.from('guru').select().eq('email',email).eq('aktif',true).maybeSingle());
  if(!saya){await db.auth.signOut();$('formMasuk').hidden=false;return toast(email+' belum terdaftar. Hubungi Kepala Sekolah.',true)}
- $('app').hidden=$('nav').hidden=false;$('halo').textContent=saya.nama;$('peran').textContent=NAMA[saya.peran];
+ $('app').hidden=$('nav').hidden=false;const nt=document.createElement('button');nt.id='navToggle';nt.type='button';nt.setAttribute('aria-label','Perkecil/perlebar menu');const setNt=()=>{const m=document.body.classList.contains('nav-min');nt.textContent=m?'»':'« Menu'};try{if(localStorage.getItem('rkg-nav-min')==='1')document.body.classList.add('nav-min')}catch{}setNt();nt.onclick=()=>{document.body.classList.toggle('nav-min');setNt();try{localStorage.setItem('rkg-nav-min',document.body.classList.contains('nav-min')?'1':'0')}catch{}};$('nav').append(nt);$('halo').textContent=saya.nama;$('peran').textContent=NAMA[saya.peran];
  ['Beranda','Log','Jurnal','Mutu','Nilai','Siswa',...(['kepsek','waka_sarpras_dapodik'].includes(saya.peran)?['Dashboard']:[]),...(saya.peran==='kepsek'?['Admin']:[])].forEach(v=>{const b=document.createElement('button');b.dataset.n=v;const i=document.createElement('span');i.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+{Beranda:'M3 11l9-8 9 8M5 10v10h14V10',Log:'M4 20h4L19 9l-4-4L4 16z',Jurnal:'M5 4h13v16H5zM9 4v16',Mutu:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6',Rapat:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',Nilai:'M5 13l4 4L19 7',Siswa:'M12 11a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',Dashboard:'M5 20v-7M12 20V4M19 20v-11',Admin:'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z'}[v]+'"/></svg>';b.append(i,v);b.onclick=()=>{buka(v);if(v==='Dashboard')muatRadar().catch(console.error);if(v==='Admin')muatAdmin().catch(console.error)};$('nav').append(b)});
  // KPI Semester I & arsip lama dimuat sendiri-sendiri, tidak bergantung pada data utama
  (async()=>{try{const {data:kpiData,error:kpiErr}=await db.rpc('kpi_semester1');if(!kpiErr&&kpiData&&kpiData.length){const k=document.createElement('div');k.className='card';const h=document.createElement('h2');h.textContent='KPI Semester I 2026/2027 (sementara)';k.append(h);const label=['Modul ajar 20%','Supervisi 25%','Log harian 15%','Presensi 10%','Prestasi 10%','PPDB 10%','Sikap 10%'];kpiData.forEach(g=>{const d=document.createElement('details'),t=document.createElement('summary'),u=document.createElement('ul');t.style.padding='10px 0';t.textContent=`${g.nama} · ${g.skor}% (${g.predikat})`;label.forEach((n,i)=>{const li=document.createElement('li');li.textContent=`${n}: ${g['k'+(i+1)]}%`;u.append(li)});d.append(t,u);k.append(d)});document.querySelector('[data-v="Beranda"]').prepend(k)}}catch(e){console.error(e)}})();
  (async()=>{try{const {data:arsipData,error:arsipErr}=await db.from('arsip_lama').select().order('jenis').order('id');if(!arsipErr&&arsipData&&arsipData.length){const g=(await db.from('guru').select('email,nama')).data||[];const nama=e=>(g.find(x=>x.email===e)||{}).nama||e;const k=document.createElement('div');k.className='card';const dWrap=document.createElement('details'),sWrap=document.createElement('summary');sWrap.textContent='Arsip penilaian lama';dWrap.append(sWrap);[...new Set(arsipData.map(x=>x.jenis))].forEach(j=>{const d=document.createElement('details'),t=document.createElement('summary'),u=document.createElement('ul');const isi=arsipData.filter(x=>x.jenis===j);t.textContent=`${j} (${isi.length})`;t.style.padding='10px 0';isi.forEach(x=>{const li=document.createElement('li');li.textContent=nama(x.email)+' · '+Object.entries(x.data).filter(([,v])=>v!==null&&v!=='').map(([a,b])=>a.replace('_',' ')+': '+b).join(' · ');u.append(li)});d.append(t,u);dWrap.append(d)});k.append(dWrap);document.querySelector('[data-v="Beranda"]').append(k)}}catch(e){console.error(e)}})();
  buka('Beranda');siswa=cek(await db.from('siswa').select().is('lulus_ta',null).order('kelas').order('nama'));isiTa();tampilSiswa();muatPorto().catch(console.error);await muat();await muatNilai();await mulaiBaru();await muatNaik();
 })();
+
+
+// ===== Proposal Kegiatan & Spreadsheet Kontrol =====
+const TEMPLATE_MD=`# PROPOSAL KEGIATAN
+**[NAMA KEGIATAN]**
+**SMP Islam Al-Azhar Cairo Sukoharjo**
+**Tahun Ajaran ${ta()}**
+
+---
+
+## 1. Informasi Umum Kegiatan (Untuk Dashboard & KPI)
+| Komponen | Keterangan |
+| :--- | :--- |
+| **Nama Kegiatan** | [Contoh: Alazca Language Festival 2026] |
+| **Tema Kegiatan** | [Tema kegiatan] |
+| **Hari / Tanggal** | [Hari, DD Bulan YYYY] |
+| **Waktu** | [HH.MM - HH.MM WIB] |
+| **Tempat** | [Lokasi pelaksanaan] |
+| **Sasaran / Peserta** | [Kelas / jumlah peserta / tamu undangan] |
+| **Ketua Panitia** | [Nama lengkap] |
+| **Tautan Spreadsheet PDCA** | [Tempel tautan salinan Master Template Kegiatan & PDCA] |
+| **Tautan Folder Bukti Drive** | [Tempel tautan folder dokumentasi & LPJ untuk RKG] |
+
+## 2. Latar Belakang & Tujuan (Fase Plan)
+* **Latar Belakang:** [Jelaskan alasan, kebutuhan, atau konteks mengapa kegiatan ini dilaksanakan.]
+* **Tujuan Kegiatan:** 1. [Tujuan 1] 2. [Tujuan 2] 3. [Tujuan 3]
+* **Indikator Keberhasilan (KPI):**
+  1. [Contoh: Kehadiran peserta minimal 95%]
+  2. [Contoh: Seluruh rangkaian acara selesai sesuai rundown]
+  3. [Contoh: Laporan evaluasi (Check & Act) diunggah ke RKG maksimal H+7]
+
+## 3. Susunan Kepanitiaan & Pembagian Tugas Utama
+* **Pelindung / Penanggung Jawab:** Kepala SMP Islam Al-Azhar Cairo Sukoharjo
+* **Pembina / Pengarah:** [Nama Waka / Pembina terkait]
+* **Ketua (PIC_Ketua):** [Nama] — Koordinasi umum, pemantauan progres PDCA, pengesahan teknis & evaluasi akhir
+* **Sekretaris (PIC_Sekretaris):** [Nama] — Surat-menyurat, perizinan, daftar hadir, notulensi rapat, & arsip LPJ
+* **Acara (PIC_Acara):** [Nama] — Konsep acara, penyusunan rundown, koordinasi pengisi acara, & teknis hari-H
+
+## 4. Rencana Anggaran Biaya (RAB)
+| No | Uraian Kebutuhan | Volume | Satuan | Harga Satuan (Rp) | Jumlah (Rp) |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| 1 | Kesekretariatan & ATK | | paket | | |
+| 2 | Konsumsi panitia/tamu | | pax | | |
+| 3 | Perlengkapan & dekorasi | | paket | | |
+| 4 | Dokumentasi / hadiah | | paket | | |
+| **Total** | | | | | **[Total Rp]** |
+
+## 5. Rancangan Rundown Acara
+| No | Waktu (WIB) | Durasi | Kegiatan / Sesi | PIC | Tempat |
+| :--- | :--- | :---: | :--- | :--- | :--- |
+| 1 | 07.30 - 08.00 | 30 mnt | Registrasi & Persiapan | PIC_Sekretaris / PIC_Acara | [Lokasi] |
+| 2 | 08.00 - 08.15 | 15 mnt | Pembukaan & Tilawah | [Nama] | [Lokasi] |
+| 3 | 08.15 - 08.30 | 15 mnt | Sambutan Kepala Sekolah | Kepala Sekolah | [Lokasi] |
+| 4 | 08.30 - 10.30 | 120 mnt | Acara Inti | [Nama / Tim] | [Lokasi] |
+| 5 | 10.30 - 11.00 | 30 mnt | Penutupan & Dokumentasi | PIC_Acara | [Lokasi] |
+
+## 6. Siklus PDCA & Jadwal Kerja Singkat
+| Fase | Target / Aktivitas Utama | Tenggat | PIC |
+| :--- | :--- | :--- | :--- |
+| **Plan** | Penyusunan proposal, RAB, pembagian tugas, & rapat persiapan | H-30 s.d. H-14 | PIC_Ketua, PIC_Sekretaris |
+| **Do** | Surat menyurat, persiapan teknis, gladi bersih, & pelaksanaan hari-H | H-14 s.d. Hari-H | Seluruh PIC |
+| **Check** | Evaluasi ketercapaian KPI, catatan kendala, & rekap kehadiran/biaya | H+1 s.d. H+5 | PIC_Ketua, PIC_Acara |
+| **Act** | Penyusunan LPJ, rencana tindak lanjut, & unggah bukti ke RKG | Maks. H+7 | PIC_Sekretaris |
+
+## 7. Lembar Pengesahan
+Sukoharjo, [DD Bulan YYYY]
+Ketua Panitia: [Nama Ketua] | Waka / Pembina: [Nama Pembina] | Kepala Sekolah: [Nama Kepala Sekolah]`;
+
+$('prUnduhMd').onclick=()=>{const u=URL.createObjectURL(new Blob([TEMPLATE_MD],{type:'text/markdown;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='Template_Proposal_Kegiatan_PDCA.md';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$('prUnduhDoc').onclick=()=>{const tbl=(h,r)=>'<table border="1" cellpadding="6" style="border-collapse:collapse;width:100%"><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+r.map(b=>'<tr>'+b.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';
+ const isi=`<h1 style="text-align:center">PROPOSAL KEGIATAN</h1><p style="text-align:center"><b>[NAMA KEGIATAN]</b><br>SMP Islam Al-Azhar Cairo Sukoharjo<br>Tahun Ajaran ${ta()}</p><hr>`+
+ `<h2>1. Informasi Umum Kegiatan (Untuk Dashboard &amp; KPI)</h2>`+tbl(['Komponen','Keterangan'],[['Nama Kegiatan','[Contoh: Alazca Language Festival 2026]'],['Tema Kegiatan','[Tema kegiatan]'],['Hari / Tanggal','[Hari, DD Bulan YYYY]'],['Waktu','[HH.MM - HH.MM WIB]'],['Tempat','[Lokasi pelaksanaan]'],['Sasaran / Peserta','[Kelas / jumlah peserta]'],['Ketua Panitia','[Nama lengkap]'],['Tautan Spreadsheet PDCA','[Tempel tautan salinan Master Template Kegiatan & PDCA]'],['Tautan Folder Bukti Drive','[Tempel tautan folder dokumentasi & LPJ]']])+
+ `<h2>2. Latar Belakang &amp; Tujuan (Fase Plan)</h2><p><b>Latar Belakang:</b> [Jelaskan alasan/konteks kegiatan]</p><p><b>Tujuan Kegiatan:</b><br>1. [Tujuan 1]<br>2. [Tujuan 2]<br>3. [Tujuan 3]</p><p><b>Indikator Keberhasilan (KPI):</b><br>1. Kehadiran peserta minimal 95%<br>2. Seluruh rangkaian acara selesai sesuai rundown<br>3. Laporan evaluasi (Check &amp; Act) diunggah ke RKG maksimal H+7</p>`+
+ `<h2>3. Susunan Kepanitiaan</h2><p><b>Penanggung Jawab:</b> Kepala SMP Islam Al-Azhar Cairo Sukoharjo<br><b>Pembina:</b> [Nama Waka / Pembina]</p>`+tbl(['Jabatan / Tab','Nama PIC','Tugas Pokok'],[['Ketua (PIC_Ketua)','[Nama]','Koordinasi umum, pemantauan progres PDCA, pengesahan teknis & evaluasi akhir'],['Sekretaris (PIC_Sekretaris)','[Nama]','Surat-menyurat, perizinan, daftar hadir, notulensi rapat, & arsip LPJ'],['Acara (PIC_Acara)','[Nama]','Konsep acara, penyusunan rundown, koordinasi pengisi acara, & teknis hari-H']])+
+ `<h2>4. Rencana Anggaran Biaya (RAB)</h2>`+tbl(['No','Uraian Kebutuhan','Volume','Satuan','Harga Satuan (Rp)','Jumlah (Rp)'],[['1','Kesekretariatan & ATK','','paket','',''],['2','Konsumsi panitia/tamu','','pax','',''],['3','Perlengkapan & dekorasi','','paket','',''],['4','Dokumentasi / hadiah','','paket','',''],['','<b>Total</b>','','','','<b>[Total Rp]</b>']])+
+ `<h2>5. Rancangan Rundown Acara</h2>`+tbl(['No','Waktu (WIB)','Durasi','Kegiatan / Sesi','PIC','Tempat'],[['1','07.30 - 08.00','30 mnt','Registrasi & Persiapan','PIC_Sekretaris / PIC_Acara','[Lokasi]'],['2','08.00 - 08.15','15 mnt','Pembukaan & Tilawah','[Nama]','[Lokasi]'],['3','08.15 - 08.30','15 mnt','Sambutan Kepala Sekolah','Kepala Sekolah','[Lokasi]'],['4','08.30 - 10.30','120 mnt','Acara Inti','[Nama / Tim]','[Lokasi]'],['5','10.30 - 11.00','30 mnt','Penutupan & Dokumentasi','PIC_Acara','[Lokasi]']])+
+ `<h2>6. Siklus PDCA &amp; Jadwal Kerja Singkat</h2>`+tbl(['Fase','Target / Aktivitas Utama','Tenggat','PIC'],[['Plan','Penyusunan proposal, RAB, pembagian tugas, & rapat persiapan','H-30 s.d. H-14','PIC_Ketua, PIC_Sekretaris'],['Do','Surat menyurat, persiapan teknis, gladi bersih, & pelaksanaan hari-H','H-14 s.d. Hari-H','Seluruh PIC'],['Check','Evaluasi ketercapaian KPI, catatan kendala, & rekap biaya','H+1 s.d. H+5','PIC_Ketua, PIC_Acara'],['Act','Penyusunan LPJ, rencana tindak lanjut, & unggah bukti ke RKG','Maks. H+7','PIC_Sekretaris']])+
+ `<h2>7. Lembar Pengesahan</h2><p>Sukoharjo, [DD Bulan YYYY]</p>`+tbl(['Disusun oleh, Ketua Panitia','Mengetahui, Waka / Pembina','Menyetujui, Kepala Sekolah'],[['<br><br><br><b>[Nama Ketua]</b>','<br><br><br><b>[Nama Pembina]</b>','<br><br><br><b>[Nama Kepala Sekolah]</b>']]);
+ const u=URL.createObjectURL(new Blob(['\ufeff<html><head><meta charset="utf-8"></head><body style="font-family:Calibri;font-size:11pt">'+isi+'</body></html>'],{type:'application/msword'})),a=document.createElement('a');a.href=u;a.download='Template_Proposal_Kegiatan_PDCA.doc';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+
+function tampilProposal(){const d=pData.filter(r=>r.kegiatan.startsWith('[Proposal]'));$('prDaftar').textContent='';
+ if(!d.length)return butir('prDaftar','Belum ada proposal kegiatan yang ditautkan.');
+ d.forEach(r=>{const m=r.target.match(/https:\/\/\S+/),sheetUrl=m?m[0]:'';
+  const li=el('li');li.textContent=`${r.kegiatan.replace('[Proposal] ','')} · ${tglId(r.tenggat)} · PIC: ${r.pic} (${r.status_act})`;
+  if(sheetUrl){const b=el('button','Buka Spreadsheet Kontrol');b.onclick=()=>open(sheetUrl,'_blank','noopener');li.append(b)}
+  if(r.bukti){const b=el('button','Buka Proposal / Drive');b.onclick=()=>open(r.bukti,'_blank','noopener');li.append(b)}
+  $('prDaftar').append(li)})}
+
+const muatPdcaAsli=muatPdca;muatPdca=async()=>{await muatPdcaAsli();tampilProposal()};
+sekali('prSimpan',async()=>{const nama=rapi($('prNama').value),tgl=$('prTgl').value,sheet=$('prSheet').value.trim(),drive=$('prDrive').value.trim(),kpi=rapi($('prKpi').value);
+ if(!nama||!tgl)return toast('Isi nama kegiatan dan tanggal pelaksanaan',true);
+ if(!/^https:\/\/\S+$/.test(sheet))return toast('Tautan Spreadsheet Kontrol harus diawali https://',true);
+ if(drive&&!/^https:\/\/\S+$/.test(drive))return toast('Tautan Drive harus diawali https://',true);
+ cek(await db.from('pdca').insert({kegiatan:'[Proposal] '+nama,target:'Spreadsheet Kontrol: '+sheet+(kpi?' | KPI: '+kpi:''),tenggat:tgl,pic:saya.nama,pic_email:saya.email,bukti:drive||null}));
+ $('prNama').value=$('prSheet').value=$('prDrive').value=$('prKpi').value='';toast('Proposal & tautan Spreadsheet tersimpan ke PDCA');await muatPdca()});
 
 // ===== Admin Kepala Sekolah =====
 function subA(t){document.querySelectorAll('[data-as]').forEach(e=>e.hidden=e.dataset.as!==t);document.querySelectorAll('[data-at]').forEach(b=>b.className=b.dataset.at===t?'on':'')}

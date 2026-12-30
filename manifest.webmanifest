@@ -1,36 +1,17 @@
 {
- "name": "RKG - Ruang Kendali Guru Alazca",
- "short_name": "RKG Alazca",
- "start_url": "/",
- "scope": "/",
- "display": "standalone",
- "background_color": "#ffffff",
- "theme_color": "#08758f",
- "lang": "id",
- "icons": [
-  {
-   "src": "/icon-192.png",
-   "sizes": "192x192",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "/icon-192.png",
-   "sizes": "192x192",
-   "type": "image/png",
-   "purpose": "maskable"
-  },
-  {
-   "src": "/icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "/icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "maskable"
-  }
- ]
+  "name": "Ruang Kendali Guru · SMP Islam Al-Azhar Cairo Sukoharjo",
+  "short_name": "RKG Alazca",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f8f9",
+  "theme_color": "#0b6e86",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
